@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Login</h2>
+    <form method="post">
+        {% csrf_token %}
+        <label for="login-role">Sign in as</label>
+        <select id="login-role" name="role" required>
+            <option value="">Choose account type</option>
+            {% for value, label in role_choices %}
+                <option value="{{ value }}"{% if selected_role == value %} selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+        <label for="login-username">Username or email</label>
+        <input id="login-username" type="text" name="username" value="{{ username_input }}" required>
+        <label for="login-password">Password</label>
+        <input id="login-password" type="password" name="password" required>
+        <button type="submit">Login</button>
+    </form>
+    <p>Don't have an account? <a href="{% url 'register' %}">Register here</a>.</p>
+</div>
+{% endblock %}

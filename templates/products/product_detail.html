@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}{{ product.name }}{% endblock %}
+
+{% block content %}
+<style>
+    .coffee-product-detail {
+        max-width: 760px;
+        margin: 0 auto;
+        overflow: hidden;
+    }
+
+    .coffee-product-detail img {
+        display: block;
+        width: 100%;
+        max-height: 420px;
+        object-fit: cover;
+        transition: transform 350ms ease;
+    }
+
+    .coffee-product-detail img:hover {
+        transform: scale(1.025);
+    }
+
+    .coffee-product-detail-copy {
+        padding: 20px;
+    }
+
+    .coffee-product-detail-copy h1 {
+        color: #354a3a;
+    }
+
+    .coffee-product-detail-price {
+        color: #354a3a;
+        font-size: 1.2rem;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .coffee-product-detail img {
+            transition: none;
+        }
+    }
+</style>
+
+<div class="card">
+    <article class="coffee-product-detail">
+        {% if product.image_url %}
+            <img src="{{ product.image_url }}" alt="{{ product.name }}">
+        {% endif %}
+        <div class="coffee-product-detail-copy">
+            <h1>{{ product.name }}</h1>
+            <p class="coffee-product-detail-price"><strong>UGX {{ product.price|floatformat:0|intcomma }} per kg</strong></p>
+            <p><strong>One tonne (1,000 kg):</strong> UGX {{ product.price_per_tonne|floatformat:0|intcomma }}</p>
+            <p>{{ product.description }}</p>
+            <a class="btn" href="{% url 'product_list' %}">Back to farmer rates</a>
+        </div>
+    </article>
+</div>
+{% endblock %}

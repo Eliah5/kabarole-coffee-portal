@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block title %}Bank Payment Details{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Bank Payment Details</h2>
+    <p>Enter your bank payment details for Centenary Bank, Stanbic Bank, or another bank.</p>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Save Details</button>
+    </form>
+</div>
+{% endblock %}

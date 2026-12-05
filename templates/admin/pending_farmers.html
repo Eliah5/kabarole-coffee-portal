@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block title %}Pending Farmers{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Pending Farmer Approvals</h2>
+    {% if farmers %}
+        <table style="width:100%; border-collapse: collapse;">
+            <thead>
+                <tr>
+                    <th style="text-align:left; padding:8px;">Username</th>
+                    <th style="text-align:left; padding:8px;">Name</th>
+                    <th style="text-align:left; padding:8px;">Phone</th>
+                    <th style="text-align:left; padding:8px;">Status</th>
+                    <th style="text-align:left; padding:8px;">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for farmer in farmers %}
+                    <tr>
+                        <td style="padding:8px;">{{ farmer.username }}</td>
+                        <td style="padding:8px;">{{ farmer.get_full_name|default:'Not provided' }}</td>
+                        <td style="padding:8px;">{{ farmer.phone_number|default:'N/A' }}</td>
+                        <td style="padding:8px;">{% if farmer.is_approved %}Approved{% else %}Pending{% endif %}</td>
+                        <td style="padding:8px;">
+                            {% if not farmer.is_approved %}
+                                <a class="btn" href="{% url 'approve_farmer' farmer.id %}">Approve</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No farmer applications pending approval.</p>
+    {% endif %}
+</div>
+{% endblock %}

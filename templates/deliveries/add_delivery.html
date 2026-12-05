@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Add Delivery{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Record Coffee Delivery</h2>
+    <p>Enter the weight in kilograms or tonnes. Tonne entries are converted to kilograms before payment is calculated.</p>
+    <ul>
+        {% for product in product_rates %}
+            <li>{{ product.name }}: UGX {{ product.price|floatformat:0|intcomma }} per kg</li>
+        {% endfor %}
+    </ul>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Save Delivery</button>
+    </form>
+</div>
+{% endblock %}

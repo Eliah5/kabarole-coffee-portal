@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Delivery Queue{% endblock %}
+
+{% block content %}
+<style>
+    .delivery-table-wrap { overflow-x: auto; }
+    .delivery-table { min-width: 1180px; }
+    .transport-form { width: 250px; gap: 7px; }
+    .transport-form label { display: flex; align-items: center; gap: 7px; }
+    .transport-form label input[type="checkbox"] { width: auto; }
+    .transport-form input,
+    .transport-form select { padding: 7px; font-size: 0.88rem; }
+</style>
+
+<div class="card">
+    <h2>Delivery Verification and Transport Reimbursements</h2>
+    <p>Record transport costs manually and mark them paid when the farmer has received reimbursement.</p>
+    {% if deliveries %}
+        <div class="delivery-table-wrap">
+            <table class="delivery-table">
+                <thead>
+                    <tr>
+                        <th>Farmer</th>
+                        <th>Coffee type</th>
+                        <th>Date</th>
+                        <th>Weight</th>
+                        <th>Coffee value</th>
+                        <th>Transport reimbursement</th>
+                        <th>Status</th>
+                        <th>Delivery action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for delivery in deliveries %}
+                        <tr>
+                            <td>{{ delivery.farmer.username }}</td>
+                            <td>{{ delivery.product.name|default:'N/A' }}</td>
+                            <td>{{ delivery.delivered_on }}</td>
+                            <td>{{ delivery.quantity_kg|floatformat:2 }} kg<br>{{ delivery.quantity_tonnes|floatformat:3 }} tonnes</td>
+                            <td>UGX {{ delivery.total_amount|floatformat:0|intcomma }}<br>UGX {{ delivery.price_per_kg|floatformat:0|intcomma }}/kg</td>
+                            <td>
+                                <form class="transport-form" method="post" action="{% url 'update_delivery_transport' delivery.id %}">
+                                    {% csrf_token %}
+                                    <label for="transport-fee-{{ delivery.id }}">Fee (UGX)</label>
+                                    <input id="transport-fee-{{ delivery.id }}" type="number" name="transport_fee_ugx" min="0" step="0.01" value="{{ delivery.transport_fee_ugx }}" required>
+                                    <label>
+                                        <input type="checkbox" name="transport_paid" value="true"{% if delivery.transport_paid %} checked{% endif %}>
+                                        Reimbursement paid
+                                    </label>
+                                    <select name="transport_payment_method" aria-label="Transport payment channel for {{ delivery.farmer.username }}">
+                                        <option value="">Select payment channel</option>
+                                        {% for value, label in payment_method_choices %}
+                                            <option value="{{ value }}"{% if delivery.transport_payment_method == value %} selected{% endif %}>{{ label }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <input type="text" name="transport_payment_reference" maxlength="100" value="{{ delivery.transport_payment_reference }}" placeholder="Payment reference (optional)">
+                                    {% if delivery.transport_paid_on %}
+                                        <small>Paid {{ delivery.transport_paid_on }}</small>
+                                    {% endif %}
+                                    <button class="btn" type="submit">Save reimbursement</button>
+                                </form>
+                            </td>
+                            <td>{{ delivery.get_status_display }}</td>
+                            <td>
+                                <a class="btn" href="{% url 'update_delivery_status' delivery.id 'approved' %}">Approve</a>
+                                <a class="btn" href="{% url 'update_delivery_status' delivery.id 'rejected' %}">Reject</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p>No deliveries available.</p>
+    {% endif %}
+</div>
+{% endblock %}

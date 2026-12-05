@@ -1,0 +1,545 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<style>
+    .dashboard-intro {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        min-height: 230px;
+        padding: 28px;
+        border-radius: 16px;
+        background: #263d32;
+        color: #fff;
+    }
+
+    .dashboard-photo-pair {
+        position: absolute;
+        z-index: 0;
+        inset: 0;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .dashboard-photo-pair img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .dashboard-intro::after {
+        position: absolute;
+        z-index: 1;
+        inset: 0;
+        background: linear-gradient(90deg, rgba(27, 48, 36, .96) 0%, rgba(27, 48, 36, .78) 55%, rgba(27, 48, 36, .34) 100%);
+        content: "";
+    }
+
+    .dashboard-intro-copy {
+        position: relative;
+        z-index: 2;
+        max-width: 620px;
+    }
+
+    .dashboard-avatar {
+        position: absolute;
+        z-index: 2;
+        right: 24px;
+        bottom: 24px;
+        width: 82px;
+        height: 82px;
+        border: 3px solid rgba(255,255,255,.9);
+        border-radius: 50%;
+        object-fit: cover;
+        box-shadow: 0 3px 12px rgba(0,0,0,.24);
+    }
+
+    .dashboard-intro h1 {
+        margin: 0 0 8px;
+        font-size: clamp(1.7rem, 4vw, 2.5rem);
+    }
+
+    .dashboard-intro p {
+        margin: 0;
+        line-height: 1.6;
+        color: #e4e9de;
+    }
+
+    .dashboard-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 14px;
+        margin-top: 16px;
+    }
+
+    .dashboard-stat {
+        margin: 0;
+        padding: 17px;
+        border: 1px solid #e1e8dd;
+        border-left: 4px solid #66805f;
+        border-radius: 12px;
+        background: #fff;
+        box-shadow: 0 2px 8px rgba(42, 57, 43, 0.05);
+    }
+
+    .dashboard-stat h2 {
+        margin: 0 0 8px;
+        color: #637263;
+        font-size: 0.88rem;
+        font-weight: 600;
+    }
+
+    .dashboard-stat p {
+        margin: 0;
+        color: #354a3a;
+        font-size: 1.65rem;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+    }
+
+    .analytics-card {
+        border: 1px solid #e1e8dd;
+        border-radius: 14px;
+        padding: 18px;
+        background: #fff;
+    }
+
+    .analytics-card h2,
+    .analytics-card h3 {
+        margin-top: 0;
+        color: #354a3a;
+    }
+
+    .analytics-filters {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        align-items: end;
+        gap: 12px;
+        max-width: none;
+        margin-top: 14px;
+    }
+
+    .analytics-filters label {
+        display: grid;
+        gap: 6px;
+        color: #4a5b4b;
+        font-size: 0.88rem;
+        font-weight: 600;
+    }
+
+    .analytics-filters select {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #ccd7c9;
+        border-radius: 8px;
+        background: #fff;
+        color: #29392c;
+        font: inherit;
+    }
+
+    .analytics-filter-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .analytics-filter-actions .btn {
+        width: auto;
+        padding: 10px 14px;
+        border-radius: 8px;
+        background: #496548;
+        font-size: 0.9rem;
+    }
+
+    .analytics-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr);
+        gap: 16px;
+        margin-top: 16px;
+    }
+
+    .analytics-grid .wide-chart {
+        grid-column: 1 / -1;
+    }
+
+    .dashboard-chart {
+        min-height: 300px;
+    }
+
+    .chart-fallback {
+        display: grid;
+        min-height: 250px;
+        place-items: center;
+        color: #69776a;
+        text-align: center;
+    }
+
+    .coffee-product-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 16px;
+    }
+
+    .coffee-product-card {
+        overflow: hidden;
+        border: 1px solid #e2e8de;
+        border-radius: 12px;
+        background: #fff;
+        transition: transform 180ms ease, box-shadow 180ms ease;
+    }
+
+    .coffee-product-card:hover,
+    .coffee-product-card:focus-within {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 18px rgba(42, 57, 43, 0.12);
+    }
+
+    .coffee-product-photo {
+        display: block;
+        width: 100%;
+        height: 190px;
+        object-fit: cover;
+        transition: transform 350ms ease;
+    }
+
+    .coffee-product-card:hover .coffee-product-photo,
+    .coffee-product-card:focus-within .coffee-product-photo {
+        transform: scale(1.06);
+    }
+
+    .coffee-product-copy {
+        padding: 16px;
+    }
+
+    .coffee-product-copy h3 {
+        margin: 0 0 8px;
+        color: #354a3a;
+        font-size: 1.08rem;
+    }
+
+    .coffee-product-copy p {
+        margin: 0;
+        color: #657165;
+        font-size: 0.9rem;
+        line-height: 1.5;
+    }
+
+    .coffee-product-price {
+        display: block;
+        margin: 10px 0 6px;
+        color: #354a3a;
+        font-size: 1.15rem;
+    }
+
+    .photo-credit {
+        display: block;
+        margin-top: 12px;
+        color: #69776a;
+        font-size: 0.72rem;
+        line-height: 1.4;
+    }
+
+    .quick-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .dashboard-columns {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        margin-top: 16px;
+    }
+
+    .dashboard-columns .card {
+        margin-top: 0;
+    }
+
+    @media (max-width: 760px) {
+        .analytics-grid,
+        .dashboard-columns {
+            grid-template-columns: 1fr;
+        }
+
+        .analytics-grid .wide-chart {
+            grid-column: auto;
+        }
+
+        .dashboard-intro {
+            min-height: 170px;
+            padding: 22px;
+        }
+
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .coffee-product-card,
+        .coffee-product-photo {
+            transition: none;
+        }
+
+        .coffee-product-card:hover,
+        .coffee-product-card:focus-within,
+        .coffee-product-card:hover .coffee-product-photo,
+        .coffee-product-card:focus-within .coffee-product-photo {
+            transform: none;
+        }
+    }
+</style>
+
+<div class="dashboard-intro">
+    {% if raw_coffee_photo or ripe_cherry_photo %}
+        <div class="dashboard-photo-pair" aria-hidden="true">
+            {% if raw_coffee_photo %}<img src="{{ raw_coffee_photo }}" alt="">{% endif %}
+            {% if ripe_cherry_photo %}<img src="{{ ripe_cherry_photo }}" alt="">{% endif %}
+        </div>
+    {% endif %}
+    <div class="dashboard-intro-copy">
+        {% if is_admin_dashboard %}
+            <h1>Good coffee starts with good care.</h1>
+            <p>Welcome, {{ user.get_full_name|default:user.username }}. Here's a clear view of deliveries and the coffee journey from farm to cup.</p>
+        {% else %}
+            <h1>Your coffee, your association, one portal.</h1>
+            <p>Welcome, {{ user.get_full_name|default:user.username }}. Keep your farmer details current, follow deliveries and payments, and stay up to date with coffee news and meetings.</p>
+        {% endif %}
+    </div>
+    {% if user.role == 'FARMER' and profile.profile_photo %}
+        <img class="dashboard-avatar" src="{{ profile.profile_photo.url }}" alt="Profile photo for {{ user.get_full_name|default:user.username }}">
+    {% endif %}
+    <p class="sr-only">Background photos show raw coffee beans and ripe coffee cherries.</p>
+</div>
+
+<div class="dashboard-stats">
+    <article class="dashboard-stat">
+        <h2>Farmers</h2>
+        <p>{{ farmer_count }}</p>
+    </article>
+    <article class="dashboard-stat">
+        <h2>Pending farmers</h2>
+        <p>{{ pending_farmers }}</p>
+    </article>
+    <article class="dashboard-stat">
+        <h2>Deliveries</h2>
+        <p>{{ delivery_count }}</p>
+    </article>
+    <article class="dashboard-stat">
+        <h2>Payments made</h2>
+        <p>UGX {{ payment_total|intcomma }}</p>
+    </article>
+    <article class="dashboard-stat">
+        <h2>Meetings</h2>
+        <p>{{ meeting_count }}</p>
+    </article>
+</div>
+
+{% if is_admin_dashboard %}
+<section class="card" aria-labelledby="delivery-analytics-title">
+    <h2 id="delivery-analytics-title">Delivery at a glance</h2>
+    <p>Choose a time period, status, or coffee product to focus the charts.</p>
+    <form method="get" class="analytics-filters">
+        <label for="delivery-period">
+            Time period
+            <select id="delivery-period" name="period">
+                <option value="7"{% if period == '7' %} selected{% endif %}>Last 7 days</option>
+                <option value="30"{% if period == '30' %} selected{% endif %}>Last 30 days</option>
+                <option value="90"{% if period == '90' %} selected{% endif %}>Last 90 days</option>
+                <option value="365"{% if period == '365' %} selected{% endif %}>Last 12 months</option>
+                <option value="all"{% if period == 'all' %} selected{% endif %}>All time</option>
+            </select>
+        </label>
+        <label for="delivery-status">
+            Delivery status
+            <select id="delivery-status" name="status">
+                <option value="ALL"{% if delivery_status_filter == 'ALL' %} selected{% endif %}>All statuses</option>
+                <option value="PENDING"{% if delivery_status_filter == 'PENDING' %} selected{% endif %}>Pending</option>
+                <option value="APPROVED"{% if delivery_status_filter == 'APPROVED' %} selected{% endif %}>Approved</option>
+                <option value="REJECTED"{% if delivery_status_filter == 'REJECTED' %} selected{% endif %}>Rejected</option>
+            </select>
+        </label>
+        <label for="delivery-product">
+            Coffee product
+            <select id="delivery-product" name="product">
+                <option value="">All products</option>
+                {% for product in dashboard_products %}
+                    <option value="{{ product.pk }}"{% if selected_product_id == product.pk|stringformat:'s' %} selected{% endif %}>{{ product.name }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <div class="analytics-filter-actions">
+            <button type="submit" class="btn">Apply filters</button>
+            <a href="{% url 'dashboard' %}">Clear</a>
+        </div>
+    </form>
+
+    <div class="dashboard-stats" aria-live="polite">
+        <article class="dashboard-stat">
+            <h2>Filtered deliveries</h2>
+            <p>{{ filtered_delivery_count }}</p>
+        </article>
+        <article class="dashboard-stat">
+            <h2>Filtered coffee (kg)</h2>
+            <p>{{ filtered_delivery_kg|floatformat:1 }}</p>
+        </article>
+        <article class="dashboard-stat">
+            <h2>Filtered coffee (tonnes)</h2>
+            <p>{{ filtered_delivery_tonnes|floatformat:3 }}</p>
+        </article>
+    </div>
+
+    <div class="analytics-grid">
+        <section class="analytics-card" aria-labelledby="delivery-trend-title">
+            <h3 id="delivery-trend-title">Delivery volume over time</h3>
+            <div id="delivery-trend-chart" class="dashboard-chart" role="img" aria-label="Coffee delivery volume by date and status"></div>
+        </section>
+        <section class="analytics-card" aria-labelledby="delivery-status-title">
+            <h3 id="delivery-status-title">Delivery status</h3>
+            <div id="delivery-status-chart" class="dashboard-chart" role="img" aria-label="Share of deliveries by status"></div>
+        </section>
+        <section class="analytics-card wide-chart" aria-labelledby="delivery-product-title">
+            <h3 id="delivery-product-title">Coffee delivered by product</h3>
+            <div id="delivery-product-chart" class="dashboard-chart" role="img" aria-label="Coffee delivery quantity by product"></div>
+        </section>
+    </div>
+</section>
+
+<section class="card" aria-labelledby="coffee-rates-title">
+    <h2 id="coffee-rates-title">Farmer delivery rates</h2>
+    <p>Payments are calculated by weight from the coffee type selected for each delivery.</p>
+    <div class="coffee-product-grid">
+        {% for product in featured_products %}
+            <article class="coffee-product-card">
+                {% if product.image_url %}
+                    <img class="coffee-product-photo" src="{{ product.image_url }}" alt="{{ product.name }}" loading="lazy">
+                {% endif %}
+                <div class="coffee-product-copy">
+                    <h3>{{ product.name }}</h3>
+                    <strong class="coffee-product-price">UGX {{ product.price|floatformat:0|intcomma }} per kg</strong>
+                    <p>UGX {{ product.price|floatformat:0|intcomma }} per kg of farmer delivery.</p>
+                </div>
+            </article>
+        {% empty %}
+            <p>Delivery rates are not available yet. Apply the latest database migrations to load the coffee products.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<section class="card">
+    <h2>Quick Actions</h2>
+    <div class="quick-actions">
+        <a class="btn" href="{% url 'farmer_profile' %}">My Profile</a>
+        <a class="btn" href="{% url 'add_delivery' %}">Add Delivery</a>
+        <a class="btn" href="{% url 'add_payment' %}">Add Payment</a>
+        <a class="btn" href="{% url 'announcement_list' %}">Coffee News</a>
+        <a class="btn" href="{% url 'meeting_list' %}">Meetings</a>
+        <a class="btn" href="{% url 'ai_assistant' %}">Coffee Assistant</a>
+        <a class="btn" href="{% url 'about' %}">About the Portal</a>
+        {% if user.role == 'ADMIN' or user.role == 'STAFF' or user.role == 'DATA_CLERK' %}
+            <a class="btn" href="{% url 'pending_farmers' %}">Pending Farmers</a>
+            <a class="btn" href="{% url 'approved_farmers' %}">Approved Farmers</a>
+            <a class="btn" href="{% url 'delivery_queue' %}">Delivery Queue</a>
+            <a class="btn" href="{% url 'payment_queue' %}">Payment Queue</a>
+            <a class="btn" href="{% url 'reports' %}">Reports</a>
+        {% endif %}
+        {% if user.role == 'ADMIN' %}
+            <a class="btn" href="{% url 'create_member' %}">Add association member</a>
+        {% endif %}
+    </div>
+</section>
+
+<div class="dashboard-columns">
+    <section class="card">
+        <h2>Association updates</h2>
+        {% if announcements %}
+            <ul>
+                {% for announcement in announcements %}
+                    <li><strong>{{ announcement.title }}</strong> - {{ announcement.published_at|date:'M d, Y' }}</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>No association updates yet.</p>
+        {% endif %}
+    </section>
+
+    <section class="card">
+        <h2>Coffee news</h2>
+        {% if coffee_news %}
+            <ul>
+                {% for item in coffee_news %}
+                    <li>
+                        <strong>{{ item.title }}</strong>
+                        {% if item.source_url %}
+                            - <a href="{{ item.source_url }}" target="_blank" rel="noopener noreferrer">Read at {{ item.source_name|default:'source' }}</a>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>No coffee news available.</p>
+        {% endif %}
+    </section>
+
+    <section class="card">
+        <h2>Upcoming Meetings</h2>
+        {% if upcoming_meetings %}
+            <ul>
+                {% for meeting in upcoming_meetings %}
+                    <li>
+                        <strong>{{ meeting.title }}</strong> - {{ meeting.scheduled_at|date:'M d, Y H:i' }}
+                        {% if meeting.meeting_type == 'GOOGLE_MEET' %}
+                            {% if meeting.meeting_url %}
+                                <a href="{{ meeting.meeting_url }}" target="_blank" rel="noopener noreferrer">Join Google Meet</a>
+                            {% else %}
+                                <span>(Google Meet link will be shared)</span>
+                            {% endif %}
+                        {% elif meeting.location %}
+                            <span> - {{ meeting.location }}</span>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>No meetings scheduled.</p>
+        {% endif %}
+    </section>
+</div>
+
+{% if is_admin_dashboard %}
+    {{ delivery_trend_chart|json_script:"delivery-trend-data" }}
+    {{ delivery_status_chart|json_script:"delivery-status-data" }}
+    {{ delivery_product_chart|json_script:"delivery-product-data" }}
+    <script src="https://cdn.plot.ly/plotly-{{ plotlyjs_version }}.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const chartDefinitions = [
+                ['delivery-trend-chart', 'delivery-trend-data'],
+                ['delivery-status-chart', 'delivery-status-data'],
+                ['delivery-product-chart', 'delivery-product-data']
+            ];
+
+            if (window.Plotly) {
+                chartDefinitions.forEach(function (definition) {
+                    const chart = JSON.parse(document.getElementById(definition[1]).textContent);
+                    window.Plotly.newPlot(definition[0], chart.data, chart.layout, {
+                        responsive: true,
+                        displayModeBar: false
+                    });
+                });
+            } else {
+                chartDefinitions.forEach(function (definition) {
+                    const container = document.getElementById(definition[0]);
+                    container.classList.add('chart-fallback');
+                    container.textContent = 'Charts could not load. Check your internet connection and try again.';
+                });
+            }
+
+        });
+    </script>
+{% endif %}
+{% endblock %}

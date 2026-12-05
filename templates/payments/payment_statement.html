@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block title %}Payment Statement{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Payment Statement</h2>
+    <div class="summary-grid">
+        <div class="stat-box">
+            <h3>Total Deliveries (kg)</h3>
+            <p>{{ total_delivery_kg|floatformat:2 }}</p>
+        </div>
+        <div class="stat-box">
+            <h3>Total Deliveries (tonnes)</h3>
+            <p>{{ total_delivery_tonnes|floatformat:3 }}</p>
+        </div>
+        <div class="stat-box">
+            <h3>Total Delivery Value</h3>
+            <p>UGX {{ total_delivery_value }}</p>
+        </div>
+        <div class="stat-box">
+            <h3>Total Paid</h3>
+            <p>UGX {{ total_paid }}</p>
+        </div>
+        <div class="stat-box">
+            <h3>Pending</h3>
+            <p>UGX {{ total_pending }}</p>
+        </div>
+        <div class="stat-box">
+            <h3>Balance</h3>
+            <p>UGX {{ balance }}</p>
+        </div>
+        <div class="stat-box">
+            <h3>Transport paid</h3>
+            <p>UGX {{ transport_paid|floatformat:0 }}</p>
+        </div>
+        <div class="stat-box">
+            <h3>Transport to be paid</h3>
+            <p>UGX {{ transport_pending|floatformat:0 }}</p>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <h3>Approved deliveries</h3>
+    {% if deliveries %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Product</th>
+                    <th>Weight</th>
+                    <th>Rate per kg</th>
+                    <th>Coffee value</th>
+                    <th>Transport reimbursement</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for delivery in deliveries %}
+                <tr>
+                    <td>{{ delivery.delivered_on }}</td>
+                    <td>{{ delivery.product.name|default:'Coffee' }}</td>
+                    <td>{{ delivery.quantity_kg|floatformat:2 }} kg<br>{{ delivery.quantity_tonnes|floatformat:3 }} tonnes</td>
+                    <td>UGX {{ delivery.price_per_kg|floatformat:0 }}</td>
+                    <td>UGX {{ delivery.total_amount|floatformat:0 }}</td>
+                    <td>
+                        UGX {{ delivery.transport_fee_ugx|floatformat:0 }}
+                        ({% if delivery.transport_paid %}paid{% else %}unpaid{% endif %})
+                    </td>
+                    <td>{{ delivery.get_status_display }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No deliveries recorded yet.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h3>Payment history</h3>
+    {% if payments %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Method</th>
+                    <th>Amount</th>
+                    <th>Reference</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for payment in payments %}
+                <tr>
+                    <td>{{ payment.paid_on }}</td>
+                    <td>{{ payment.get_payment_method_display }}</td>
+                    <td>UGX {{ payment.amount }}</td>
+                    <td>{{ payment.reference_number|default:'N/A' }}</td>
+                    <td>{{ payment.status }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No payment records yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

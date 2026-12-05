@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block title %}Approved Farmers{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Approved Farmers</h2>
+    {% if farmers %}
+        <table style="width:100%; border-collapse: collapse;">
+            <thead>
+                <tr>
+                    <th style="text-align:left; padding:8px;">Username</th>
+                    <th style="text-align:left; padding:8px;">Name</th>
+                    <th style="text-align:left; padding:8px;">Phone</th>
+                    <th style="text-align:left; padding:8px;">District</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for farmer in farmers %}
+                    <tr>
+                        <td style="padding:8px;">{{ farmer.username }}</td>
+                        <td style="padding:8px;">{{ farmer.get_full_name|default:'Not provided' }}</td>
+                        <td style="padding:8px;">{{ farmer.phone_number|default:'N/A' }}</td>
+                        <td style="padding:8px;">{{ farmer.farmer_profile.district|default:'N/A' }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No approved farmers yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

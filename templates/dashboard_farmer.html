@@ -1,0 +1,283 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Farmer Dashboard{% endblock %}
+
+{% block content %}
+<style>
+    .farmer-dashboard-hero {
+        position: relative;
+        isolation: isolate;
+        display: flex;
+        align-items: center;
+        min-height: 220px;
+        overflow: hidden;
+        padding: 28px;
+        border-radius: 16px;
+        background: #263d32;
+        color: #fff;
+    }
+
+    .farmer-dashboard-hero::after {
+        position: absolute;
+        z-index: 1;
+        inset: 0;
+        background: linear-gradient(90deg, rgba(27, 48, 36, .96), rgba(27, 48, 36, .58));
+        content: "";
+    }
+
+    .farmer-dashboard-photos {
+        position: absolute;
+        z-index: 0;
+        inset: 0;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .farmer-dashboard-photos img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .farmer-dashboard-copy {
+        position: relative;
+        z-index: 2;
+        max-width: 650px;
+    }
+
+    .farmer-dashboard-copy h1 {
+        margin: 0 0 8px;
+        font-size: clamp(1.7rem, 4vw, 2.5rem);
+    }
+
+    .farmer-dashboard-copy p {
+        color: #edf0e8;
+        line-height: 1.6;
+    }
+
+    .farmer-dashboard-avatar {
+        position: absolute;
+        z-index: 2;
+        right: 24px;
+        bottom: 24px;
+        width: 78px;
+        height: 78px;
+        border: 3px solid #fff;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    .farmer-rate-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 14px;
+    }
+
+    .farmer-rate-card {
+        overflow: hidden;
+        border: 1px solid #e1e8dd;
+        border-radius: 12px;
+        background: #fff;
+        transition: transform 180ms ease, box-shadow 180ms ease;
+    }
+
+    .farmer-rate-card:hover,
+    .farmer-rate-card:focus-within {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 18px rgba(42, 57, 43, 0.12);
+    }
+
+    .farmer-rate-card img {
+        display: block;
+        width: 100%;
+        height: 170px;
+        object-fit: cover;
+        transition: transform 350ms ease;
+    }
+
+    .farmer-rate-card:hover img,
+    .farmer-rate-card:focus-within img {
+        transform: scale(1.06);
+    }
+
+    .farmer-rate-copy {
+        padding: 14px;
+    }
+
+    .farmer-rate-copy h3 {
+        margin-top: 0;
+        color: #354a3a;
+    }
+
+    .farmer-rate-copy p {
+        margin: 6px 0;
+    }
+
+    .farmer-rate-credit {
+        display: block;
+        margin-top: 10px;
+        color: #69776a;
+        font-size: 0.72rem;
+        line-height: 1.4;
+    }
+
+    @media (max-width: 600px) {
+        .farmer-dashboard-hero {
+            min-height: 190px;
+            padding: 22px;
+        }
+
+        .farmer-dashboard-avatar {
+            right: 14px;
+            bottom: 14px;
+            width: 60px;
+            height: 60px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .farmer-rate-card,
+        .farmer-rate-card img {
+            transition: none;
+        }
+    }
+</style>
+
+<div class="farmer-dashboard-hero">
+    {% if raw_coffee_photo or ripe_cherry_photo %}
+        <div class="farmer-dashboard-photos" aria-hidden="true">
+            {% if raw_coffee_photo %}<img src="{{ raw_coffee_photo }}" alt="">{% endif %}
+            {% if ripe_cherry_photo %}<img src="{{ ripe_cherry_photo }}" alt="">{% endif %}
+        </div>
+    {% endif %}
+    <div class="farmer-dashboard-copy">
+        <h1>Farmer Dashboard</h1>
+        <p>Welcome, {{ user.get_full_name|default:user.username }}. Follow your coffee deliveries, payments, and association updates.</p>
+        <p>Membership: <strong>{{ user.membership_number|default:'Not assigned yet' }}</strong></p>
+    </div>
+    {% if profile.profile_photo %}
+        <img class="farmer-dashboard-avatar" src="{{ profile.profile_photo.url }}" alt="Profile photo for {{ user.get_full_name|default:user.username }}">
+    {% endif %}
+</div>
+
+<div class="summary-grid">
+    <div class="stat-box">
+        <h3>Profile</h3>
+        <p>{{ profile.farm_name|default:'Add farm info' }}</p>
+    </div>
+    <div class="stat-box">
+        <h3>Deliveries</h3>
+        <p>{{ deliveries|length }}</p>
+    </div>
+    <div class="stat-box">
+        <h3>Payments</h3>
+        <p>{{ payments|length }}</p>
+    </div>
+    <div class="stat-box">
+        <h3>Announcements</h3>
+        <p>{{ announcements|length }}</p>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Current farmer delivery rates</h2>
+    <p>Coffee payments are calculated by weight. One tonne is 1,000 kilograms.</p>
+    <div class="farmer-rate-grid">
+        {% for product in farmer_coffee_products %}
+            <article class="farmer-rate-card">
+                {% if product.image_url %}
+                    <img src="{{ product.image_url }}" alt="{{ product.name }}" loading="lazy">
+                {% endif %}
+                <div class="farmer-rate-copy">
+                    <h3>{{ product.name }}</h3>
+                    <p><strong>UGX {{ product.price|floatformat:0|intcomma }} per kg</strong></p>
+                    <p>UGX {{ product.price_per_tonne|floatformat:0|intcomma }} per tonne</p>
+                </div>
+            </article>
+        {% empty %}
+            <p>Delivery rates are not available yet. Please contact the association staff.</p>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="card">
+    <h2>Quick Actions</h2>
+    <div class="btn-row">
+        <a class="btn" href="{% url 'farmer_profile' %}">Edit Profile</a>
+        <a class="btn" href="{% url 'add_delivery' %}">Add Delivery</a>
+        <a class="btn" href="{% url 'add_payment' %}">Record Payment</a>
+        <a class="btn" href="{% url 'payment_statement' %}">Payment Statement</a>
+        <a class="btn" href="{% url 'announcement_list' %}">Coffee News</a>
+        <a class="btn" href="{% url 'meeting_list' %}">Meetings</a>
+        <a class="btn" href="{% url 'ai_assistant' %}">Coffee Assistant</a>
+        <a class="btn" href="{% url 'about' %}">About the Portal</a>
+        <a class="btn" href="{% url 'bank_payment_details' %}">Bank Details</a>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Recent Coffee Deliveries</h2>
+    {% if deliveries %}
+        <ul>
+            {% for delivery in deliveries %}
+                <li>
+                    {{ delivery.delivered_on }} - {{ delivery.product.name|default:'Coffee' }}:
+                    {{ delivery.quantity_kg|floatformat:2 }} kg ({{ delivery.quantity_tonnes|floatformat:3 }} tonnes),
+                    coffee value UGX {{ delivery.total_amount|floatformat:0|intcomma }} ({{ delivery.get_status_display }}).
+                    {% if delivery.transport_fee_ugx %}
+                        Transport reimbursement: UGX {{ delivery.transport_fee_ugx|floatformat:0|intcomma }}
+                        ({% if delivery.transport_paid %}paid{% else %}not yet paid{% endif %}).
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No deliveries recorded yet.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>Recent Payments</h2>
+    {% if payments %}
+        <ul>
+            {% for payment in payments %}
+                <li>UGX {{ payment.amount|floatformat:0|intcomma }} - {{ payment.get_status_display }} ({{ payment.get_payment_method_display }})</li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No payment records yet.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>Association updates</h2>
+    {% if announcements %}
+        <ul>
+            {% for announcement in announcements %}
+                <li><strong>{{ announcement.title }}</strong> - {{ announcement.message }}</li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No association updates.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>Coffee news &amp; market updates</h2>
+    {% if coffee_news %}
+        <ul>
+            {% for item in coffee_news %}
+                <li>
+                    <strong>{{ item.get_category_display }}:</strong> {{ item.title }}
+                    {% if item.source_url %}
+                        <a href="{{ item.source_url }}" target="_blank" rel="noopener noreferrer">Read at {{ item.source_name|default:'source' }}</a>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No coffee news available.</p>
+    {% endif %}
+</div>
+{% endblock %}

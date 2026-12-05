@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block title %}Coffee News &amp; Market Updates{% endblock %}
+
+{% block content %}
+<style>
+    .news-page-intro {
+        padding: 24px;
+        border-radius: 16px;
+        background: linear-gradient(120deg, #253d31, #496548);
+        color: #fff;
+    }
+
+    .news-page-intro p {
+        max-width: 760px;
+        color: #edf0e8;
+        line-height: 1.65;
+    }
+
+    .news-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+        gap: 16px;
+    }
+
+    .news-entry {
+        display: flex;
+        flex-direction: column;
+        padding: 20px;
+        border: 1px solid #e8dfd2;
+        border-radius: 14px;
+        background: #fff;
+        box-shadow: 0 2px 12px rgba(42,29,19,.05);
+    }
+
+    .news-entry h2 {
+        margin: 4px 0 8px;
+        font-size: 1.2rem;
+    }
+
+    .news-entry p {
+        color: var(--muted);
+        line-height: 1.6;
+    }
+
+    .news-entry .source-link {
+        margin-top: auto;
+        padding-top: 12px;
+        color: #365b3c;
+        font-weight: 700;
+    }
+
+    .news-tag {
+        align-self: flex-start;
+        padding: 5px 9px;
+        border-radius: 999px;
+        background: #edf2e8;
+        color: #354a3a;
+        font-size: .78rem;
+        font-weight: 700;
+    }
+</style>
+
+<section class="news-page-intro">
+    <p class="eyebrow">Coffee news desk</p>
+    <h1>Uganda coffee &amp; international market</h1>
+    <p>Briefs are summarised for farmers and linked to their original sources. Check the source for full articles and the latest figures; coffee prices and market conditions can change.</p>
+</section>
+
+<section class="card">
+    {% if announcements %}
+        <div class="news-list">
+            {% for announcement in announcements %}
+                <article class="news-entry">
+                    <span class="news-tag">{{ announcement.get_category_display }}</span>
+                    <h2>{{ announcement.title }}</h2>
+                    <p><small>{{ announcement.published_at|date:'M d, Y' }}</small></p>
+                    <p>{{ announcement.message }}</p>
+                    {% if announcement.source_url %}
+                        <a class="source-link" href="{{ announcement.source_url }}" target="_blank" rel="noopener noreferrer">
+                            Read the original at {{ announcement.source_name|default:'the source' }} &rarr;
+                        </a>
+                    {% endif %}
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p>No coffee news has been published yet. Please check back soon.</p>
+    {% endif %}
+</section>
+{% endblock %}

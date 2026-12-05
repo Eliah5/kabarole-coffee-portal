@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+
+{% block title %}About Us | Kabarole Coffee Portal{% endblock %}
+
+{% block content %}
+<style>
+    .about-hero {
+        padding: clamp(24px, 5vw, 48px);
+        border-radius: 20px;
+        background: linear-gradient(125deg, #253d31, #496548);
+        color: #fff;
+    }
+
+    .about-hero h1 {
+        margin: 0 0 12px;
+        font-size: clamp(2rem, 5vw, 3rem);
+    }
+
+    .about-hero p {
+        max-width: 760px;
+        color: #edf0e8;
+        font-size: 1.08rem;
+        line-height: 1.7;
+    }
+
+    .about-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 14px;
+    }
+
+    .about-item {
+        padding: 18px;
+        border: 1px solid #e8dfd2;
+        border-radius: 14px;
+        background: #fff;
+    }
+
+    .about-item h3 {
+        margin-top: 0;
+        color: #354a3a;
+    }
+
+    .registration-steps {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+        gap: 12px;
+        padding: 0;
+        list-style: none;
+        counter-reset: steps;
+    }
+
+    .registration-steps li {
+        min-height: 120px;
+        padding: 16px;
+        border-radius: 12px;
+        background: #f5f2eb;
+        counter-increment: steps;
+    }
+
+    .registration-steps li::before {
+        display: block;
+        margin-bottom: 8px;
+        color: #7a4b2d;
+        font-size: 1.2rem;
+        font-weight: 700;
+        content: "0" counter(steps);
+    }
+</style>
+
+<section class="about-hero">
+    <p class="eyebrow">About us</p>
+    <h1>A connected coffee community</h1>
+    <p>The Kabarole Coffee Portal is a digital service for farmers and association staff. It brings practical coffee information and key association services together, helping members stay informed and making everyday records easier to access.</p>
+    <div class="btn-row" style="justify-content:flex-start;">
+        <a class="btn secondary" href="{% url 'register' %}">Register as a farmer</a>
+        <a class="btn" href="{% url 'home' %}#coffee-chat-title">Ask the coffee assistant</a>
+    </div>
+</section>
+
+<section class="card">
+    <h2>Why this portal exists</h2>
+    <p>Coffee is a source of livelihood and opportunity for farming communities. This portal gives farmers one place to maintain a profile, follow delivery and payment records, see association notices, and find meeting and market information.</p>
+    <div class="about-grid">
+        <article class="about-item">
+            <h3>Clearer records</h3>
+            <p>Keep farmer details, coffee deliveries, and payment information together for easier follow-up.</p>
+        </article>
+        <article class="about-item">
+            <h3>Useful information</h3>
+            <p>Find coffee guidance, Uganda coffee-sector news, international market sources, and association updates.</p>
+        </article>
+        <article class="about-item">
+            <h3>Better connection</h3>
+            <p>See meeting details, announcements, and the contacts and resources that help members stay connected.</p>
+        </article>
+    </div>
+</section>
+
+<section class="card">
+    <h2>How farmer registration works</h2>
+    <ol class="registration-steps">
+        <li><strong>Open Register.</strong><br>Start a farmer account using your name and contact details.</li>
+        <li><strong>Complete the form.</strong><br>Choose a username and secure password, then submit your application.</li>
+        <li><strong>Wait for review.</strong><br>The association reviews new membership applications. Keep your phone and email reachable.</li>
+        <li><strong>Set up your profile.</strong><br>Add farm details and a clear profile photo, then use the dashboard to follow portal services.</li>
+    </ol>
+    <a class="btn" href="{% url 'register' %}">Start registration</a>
+</section>
+
+<section class="card">
+    <h2>Helpful services</h2>
+    <p>The portal is a convenient information and record-keeping service. For official government services, use the agencies' own websites.</p>
+    <div class="btn-row" style="justify-content:flex-start;">
+        <a class="btn" href="https://ugandacoffee.go.ug/" target="_blank" rel="noopener noreferrer">UCDA coffee updates</a>
+        <a class="btn" href="https://www.ura.go.ug/" target="_blank" rel="noopener noreferrer">URA services</a>
+        <a class="btn" href="https://www.kcca.go.ug/" target="_blank" rel="noopener noreferrer">KCCA services</a>
+    </div>
+</section>
+{% endblock %}

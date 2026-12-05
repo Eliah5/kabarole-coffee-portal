@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block title %}Coffee Information Assistant{% endblock %}
+
+{% block content %}
+<div class="card">
+    <p class="eyebrow" style="color:#7a4b2d;">Kabarole Coffee Portal</p>
+    <h1>Coffee information assistant</h1>
+    <p>Ask about coffee growing and quality, Uganda or international coffee markets, the association, farmer registration, or portal services. The assistant uses prepared information and does not provide unrelated general answers.</p>
+
+    <form method="post" action="{% url 'ai_assistant' %}">
+        {% csrf_token %}
+        <label for="assistant-question">Your question</label>
+        <textarea id="assistant-question" name="question" rows="3" maxlength="500" required placeholder="Example: How do I register as a farmer?">{{ question }}</textarea>
+        <button type="submit">Ask the assistant</button>
+    </form>
+
+    {% if answer %}
+        <div class="card" role="status" style="background:#f3f6ef;">
+            <h2>Answer</h2>
+            <p>{{ answer }}</p>
+        </div>
+    {% endif %}
+    <p><a href="{% url 'home' %}">Back to home</a></p>
+</div>
+{% endblock %}

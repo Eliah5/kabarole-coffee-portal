@@ -1,0 +1,32 @@
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path('', views.home, name='home'),
+    path('about/', views.about, name='about'),
+    path('products/', views.product_list, name='product_list'),
+    path('products/<slug:slug>/', views.product_detail, name='product_detail'),
+    path('announcements/', views.announcement_list, name='announcement_list'),
+    path('meetings/', views.meeting_list, name='meeting_list'),
+    path('login/', views.login_view, name='login'),
+    path('register/', views.register_view, name='register'),
+    path('dashboard/', views.dashboard, name='dashboard'),
+    path('farmer-dashboard/', views.farmer_dashboard, name='farmer_dashboard'),
+    path('profile/', views.farmer_profile, name='farmer_profile'),
+    path('bank-details/', views.bank_payment_details, name='bank_payment_details'),
+    path('delivery/add/', views.add_delivery, name='add_delivery'),
+    path('payment/add/', views.add_payment, name='add_payment'),
+    path('payment-statement/', views.payment_statement, name='payment_statement'),
+    path('assistant/', views.ai_assistant, name='ai_assistant'),
+    path('admin/pending-farmers/', views.pending_farmers, name='pending_farmers'),
+    path('admin/members/add/', views.create_member, name='create_member'),
+    path('admin/approved-farmers/', views.approved_farmers, name='approved_farmers'),
+    path('admin/approve-farmer/<int:user_id>/', views.approve_farmer, name='approve_farmer'),
+    path('admin/delivery-queue/', views.delivery_queue, name='delivery_queue'),
+    path('admin/delivery-transport/<int:delivery_id>/', views.update_delivery_transport, name='update_delivery_transport'),
+    path('admin/payment-queue/', views.payment_queue, name='payment_queue'),
+    path('admin/reports/', views.reports, name='reports'),
+    path('admin/delivery-status/<int:delivery_id>/<str:status>/', views.update_delivery_status, name='update_delivery_status'),
+    path('admin/payment-status/<int:payment_id>/<str:status>/', views.update_payment_status, name='update_payment_status'),
+    path('logout/', views.logout_view, name='logout'),
+]

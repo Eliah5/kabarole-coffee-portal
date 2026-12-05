@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+
+{% block title %}Record Payment{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Record Payment</h2>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Save Payment</button>
+    </form>
+</div>
+{% endblock %}

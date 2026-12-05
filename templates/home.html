@@ -1,0 +1,320 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Home | Kabarole Coffee Portal{% endblock %}
+
+{% block content %}
+<style>
+    .landing-hero {
+        position: relative;
+        isolation: isolate;
+        display: flex;
+        align-items: center;
+        min-height: 390px;
+        overflow: hidden;
+        padding: clamp(26px, 6vw, 64px);
+        border-radius: 22px;
+        background: #233a2e;
+        color: #fff;
+        box-shadow: 0 14px 34px rgba(32, 54, 41, .18);
+    }
+
+    .landing-hero::after {
+        position: absolute;
+        z-index: -1;
+        inset: 0;
+        background: linear-gradient(90deg, rgba(22, 43, 32, .97) 0%, rgba(22, 43, 32, .84) 48%, rgba(22, 43, 32, .25) 100%);
+        content: "";
+    }
+
+    .landing-photo {
+        position: absolute;
+        z-index: -2;
+        inset: 0 0 0 auto;
+        width: 58%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .landing-copy {
+        max-width: 700px;
+    }
+
+    .eyebrow {
+        margin: 0 0 10px;
+        color: #e7c89a;
+        font-size: .82rem;
+        font-weight: 700;
+        letter-spacing: .13em;
+        text-transform: uppercase;
+    }
+
+    .landing-hero h1 {
+        margin: 0 0 14px;
+        font-size: clamp(2rem, 5vw, 3.5rem);
+        line-height: 1.08;
+    }
+
+    .landing-hero p {
+        max-width: 610px;
+        color: #f0eee6;
+        font-size: 1.08rem;
+        line-height: 1.65;
+    }
+
+    .home-section-heading {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .home-section-heading h2 {
+        margin-bottom: 4px;
+    }
+
+    .shortcut-grid,
+    .news-grid,
+    .home-product-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 14px;
+        margin-top: 16px;
+    }
+
+    .shortcut-card,
+    .news-card,
+    .home-product-card {
+        min-width: 0;
+        overflow: hidden;
+        border: 1px solid #e8dfd2;
+        border-radius: 14px;
+        background: #fff;
+    }
+
+    .shortcut-card {
+        padding: 18px;
+        transition: transform 160ms ease, box-shadow 160ms ease;
+    }
+
+    .shortcut-card:hover,
+    .shortcut-card:focus-visible {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(42, 29, 19, .12);
+    }
+
+    .shortcut-card strong {
+        display: block;
+        margin-bottom: 6px;
+        color: #354a3a;
+        font-size: 1.05rem;
+    }
+
+    .shortcut-card span,
+    .news-card p,
+    .home-product-card p {
+        color: var(--muted);
+        line-height: 1.55;
+    }
+
+    .news-card,
+    .home-product-card {
+        padding: 16px;
+    }
+
+    .news-label {
+        display: inline-block;
+        margin-bottom: 7px;
+        padding: 4px 8px;
+        border-radius: 999px;
+        background: #edf2e8;
+        color: #354a3a;
+        font-size: .76rem;
+        font-weight: 700;
+    }
+
+    .chatbot-card {
+        border: 1px solid #dfe7d9;
+        background: linear-gradient(135deg, #fff, #f3f6ef);
+    }
+
+    .chatbot-form {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        max-width: none;
+        gap: 10px;
+        margin-top: 12px;
+    }
+
+    .chatbot-form input {
+        min-width: 0;
+    }
+
+    .chatbot-form button {
+        width: auto;
+        padding-inline: 20px;
+    }
+
+    .chatbot-answer {
+        margin-top: 16px;
+        padding: 14px;
+        border-left: 4px solid #66805f;
+        border-radius: 8px;
+        background: #fff;
+        line-height: 1.6;
+    }
+
+    .home-product-card img {
+        display: block;
+        width: 100%;
+        height: 150px;
+        margin: -16px -16px 14px;
+        max-width: calc(100% + 32px);
+        object-fit: cover;
+    }
+
+    @media (max-width: 600px) {
+        .landing-hero {
+            min-height: 340px;
+        }
+
+        .landing-photo {
+            width: 100%;
+            opacity: .7;
+        }
+
+        .landing-hero::after {
+            background: linear-gradient(90deg, rgba(22, 43, 32, .94), rgba(22, 43, 32, .55));
+        }
+
+        .chatbot-form {
+            grid-template-columns: 1fr;
+        }
+
+        .chatbot-form button {
+            width: 100%;
+        }
+    }
+</style>
+
+<section class="landing-hero" aria-labelledby="home-title">
+    {% if ripe_cherry_photo %}
+        <img class="landing-photo" src="{{ ripe_cherry_photo }}" alt="" fetchpriority="high">
+    {% endif %}
+    <div class="landing-copy">
+        <p class="eyebrow">Kabarole Coffee Farmers Association</p>
+        <h1 id="home-title">Growing better coffee, together.</h1>
+        <p>A trusted place for farmers and association staff to connect, follow coffee deliveries and payments, and find the information that supports a stronger coffee community.</p>
+        <div class="btn-row" style="justify-content:flex-start;">
+            <a class="btn secondary" href="{% url 'register' %}">Register as a farmer</a>
+            <a class="btn" href="{% url 'product_list' %}">Explore coffee</a>
+            <a class="btn secondary" href="{% url 'about' %}">About the association</a>
+        </div>
+    </div>
+</section>
+
+<section class="card" aria-labelledby="shortcuts-title">
+    <div class="home-section-heading">
+        <div>
+            <p class="eyebrow" style="color:#7a4b2d;">Useful links</p>
+            <h2 id="shortcuts-title">Government &amp; coffee-sector services</h2>
+        </div>
+        <span>Quick access to official services</span>
+    </div>
+    <div class="shortcut-grid">
+        <a class="shortcut-card" href="https://www.ura.go.ug/" target="_blank" rel="noopener noreferrer">
+            <strong>URA</strong><span>Uganda Revenue Authority services</span>
+        </a>
+        <a class="shortcut-card" href="https://www.kcca.go.ug/" target="_blank" rel="noopener noreferrer">
+            <strong>KCCA</strong><span>Kampala Capital City Authority services</span>
+        </a>
+        <a class="shortcut-card" href="https://ugandacoffee.go.ug/" target="_blank" rel="noopener noreferrer">
+            <strong>UCDA</strong><span>Uganda Coffee Development Authority updates</span>
+        </a>
+        <a class="shortcut-card" href="https://www.naro.go.ug/" target="_blank" rel="noopener noreferrer">
+            <strong>NARO</strong><span>National Agricultural Research Organisation</span>
+        </a>
+    </div>
+</section>
+
+<section class="card chatbot-card" aria-labelledby="coffee-chat-title">
+    <p class="eyebrow" style="color:#56704e;">Here to help</p>
+    <h2 id="coffee-chat-title">Ask the coffee information assistant</h2>
+    <p>Ask about coffee growing and quality, Uganda or international coffee markets, the association, registration, or how to use this portal.</p>
+    <form class="chatbot-form" method="post" action="{% url 'home' %}">
+        {% csrf_token %}
+        <label for="home-question" class="sr-only">Your question</label>
+        <input id="home-question" name="question" type="text" maxlength="500" required value="{{ question }}" placeholder="For example: How do I register as a farmer?">
+        <button type="submit">Ask</button>
+    </form>
+    {% if answer %}
+        <div class="chatbot-answer" role="status">
+            {% if question %}<strong>Your question:</strong> {{ question }}<br>{% endif %}
+            <strong>Assistant:</strong> {{ answer }}
+        </div>
+    {% endif %}
+</section>
+
+{% if coffee_news %}
+<section class="card" aria-labelledby="coffee-news-title">
+    <div class="home-section-heading">
+        <div>
+            <p class="eyebrow" style="color:#7a4b2d;">From trusted sources</p>
+            <h2 id="coffee-news-title">Coffee news &amp; market updates</h2>
+        </div>
+        <a href="{% url 'announcement_list' %}">All coffee updates &rarr;</a>
+    </div>
+    <div class="news-grid">
+        {% for announcement in coffee_news %}
+            <article class="news-card">
+                <span class="news-label">{{ announcement.get_category_display }}</span>
+                <h3>{{ announcement.title }}</h3>
+                <p>{{ announcement.message|truncatewords:34 }}</p>
+                {% if announcement.source_url %}
+                    <a href="{{ announcement.source_url }}" target="_blank" rel="noopener noreferrer">
+                        Read at {{ announcement.source_name|default:'source' }} &rarr;
+                    </a>
+                {% endif %}
+            </article>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+{% if products %}
+<section class="card">
+    <div class="home-section-heading">
+        <div>
+            <p class="eyebrow" style="color:#7a4b2d;">Coffee from our farms</p>
+            <h2>Featured coffee</h2>
+        </div>
+        <a href="{% url 'product_list' %}">View all coffee &rarr;</a>
+    </div>
+    <div class="home-product-grid">
+        {% for product in products %}
+            <article class="home-product-card">
+                {% if product.image_url %}<img src="{{ product.image_url }}" alt="{{ product.name }}" loading="lazy">{% endif %}
+                <h3>{{ product.name }}</h3>
+                <p><strong>UGX {{ product.price|floatformat:0|intcomma }} per kg</strong></p>
+                <a class="btn" href="{% url 'product_detail' product.slug %}">View details</a>
+            </article>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+{% if announcements %}
+<section class="card">
+    <h2>Association updates</h2>
+    <div class="news-grid">
+        {% for announcement in announcements %}
+            <article class="news-card">
+                <h3>{{ announcement.title }}</h3>
+                <p>{{ announcement.message|truncatewords:24 }}</p>
+            </article>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% endblock %}

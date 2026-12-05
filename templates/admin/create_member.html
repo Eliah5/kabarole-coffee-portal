@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Association Member{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>Add an association member</h1>
+    <p>Create a farmer, association staff, or data clerk account. New accounts are active immediately. Administrator accounts must be created through the secure Django administration setup.</p>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Create member</button>
+    </form>
+</div>
+{% endblock %}

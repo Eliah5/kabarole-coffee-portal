@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Coffee Products{% endblock %}
+
+{% block content %}
+<style>
+    .farmer-coffee-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 16px;
+    }
+
+    .farmer-coffee-card {
+        overflow: hidden;
+        border: 1px solid #e2e8de;
+        border-radius: 12px;
+        background: #fff;
+        transition: transform 180ms ease, box-shadow 180ms ease;
+    }
+
+    .farmer-coffee-card:hover,
+    .farmer-coffee-card:focus-within {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 18px rgba(42, 57, 43, 0.12);
+    }
+
+    .farmer-coffee-card img {
+        display: block;
+        width: 100%;
+        height: 190px;
+        object-fit: cover;
+        transition: transform 350ms ease;
+    }
+
+    .farmer-coffee-card:hover img,
+    .farmer-coffee-card:focus-within img {
+        transform: scale(1.06);
+    }
+
+    .farmer-coffee-copy {
+        padding: 16px;
+    }
+
+    .farmer-coffee-copy h2 {
+        margin: 0 0 8px;
+        color: #354a3a;
+        font-size: 1.1rem;
+    }
+
+    .farmer-coffee-copy p {
+        margin: 0 0 10px;
+        color: #657165;
+    }
+
+    .farmer-coffee-price {
+        color: #354a3a;
+        font-size: 1.15rem;
+    }
+
+    .farmer-coffee-credit {
+        display: block;
+        margin-top: 12px;
+        color: #69776a;
+        font-size: 0.72rem;
+        line-height: 1.4;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .farmer-coffee-card,
+        .farmer-coffee-card img {
+            transition: none;
+        }
+    }
+</style>
+
+<div class="card">
+    <h1>Farmer Coffee Delivery Rates</h1>
+    <p>Delivery payments are calculated using the selected coffee type and accepted weight.</p>
+    {% if products %}
+        <div class="farmer-coffee-grid">
+            {% for product in products %}
+                <article class="farmer-coffee-card">
+                    {% if product.image_url %}
+                        <img src="{{ product.image_url }}" alt="{{ product.name }}" loading="lazy">
+                    {% endif %}
+                    <div class="farmer-coffee-copy">
+                        <h2>{{ product.name }}</h2>
+                        <p>{{ product.description }}</p>
+                        <strong class="farmer-coffee-price">UGX {{ product.price|floatformat:0|intcomma }} per kg</strong>
+                        <p>One tonne (1,000 kg): UGX {{ product.price_per_tonne|floatformat:0|intcomma }}</p>
+                        <a class="btn" href="{% url 'product_detail' product.slug %}">View rate</a>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p>No products available yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

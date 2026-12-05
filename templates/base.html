@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Kabarole Coffee Portal{% endblock %}</title>
+    <style>
+        :root {
+            --bg: #f4efe9;
+            --card: #ffffff;
+            --accent: #7a4b2d;
+            --accent-dark: #3b2a1d;
+            --accent-light: #d9b18c;
+            --text: #2a1d13;
+            --muted: #726252;
+            --success: #2c7a4b;
+            --warning: #d28f2f;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        nav {
+            position: sticky;
+            top: 0;
+            z-index: 999;
+            background: linear-gradient(110deg, #263d32, #183328);
+            color: white;
+            padding: 14px max(16px, calc((100vw - 1180px) / 2));
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+
+        .brand {
+            font-weight: bold;
+            font-size: 1rem;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .nav-links a {
+            color: white;
+            opacity: 0.9;
+            font-size: 0.9rem;
+            padding: 8px 10px;
+            border-radius: 7px;
+        }
+
+        .nav-links a:hover,
+        .nav-links a:focus-visible {
+            background: rgba(255,255,255,0.12);
+            opacity: 1;
+            outline: 2px solid rgba(255,255,255,0.65);
+            outline-offset: 1px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 24px auto;
+            padding: 0 14px 40px;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, var(--accent), #c18248);
+            color: white;
+            padding: 40px 18px;
+            border-radius: 18px;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(122, 75, 45, 0.2);
+        }
+
+        .hero h1 {
+            margin: 0 0 12px;
+            font-size: clamp(1.8rem, 5vw, 3rem);
+        }
+
+        .hero p {
+            margin: 0 0 20px;
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        .btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .btn {
+            display: inline-block;
+            background: var(--accent-dark);
+            color: white;
+            padding: 11px 16px;
+            border-radius: 10px;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .btn.secondary {
+            background: white;
+            color: var(--accent-dark);
+        }
+
+        .btn:focus-visible,
+        button:focus-visible,
+        input:focus-visible,
+        textarea:focus-visible,
+        select:focus-visible,
+        a:focus-visible {
+            outline: 3px solid #d28f2f;
+            outline-offset: 2px;
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 18px;
+            box-shadow: 0 2px 12px rgba(42,29,19,0.08);
+            margin-top: 18px;
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 14px;
+            margin-top: 20px;
+        }
+
+        .stat-box {
+            background: linear-gradient(180deg, #fff, #f7efe7);
+            border: 1px solid #e9dbc8;
+            border-radius: 14px;
+            padding: 16px;
+        }
+
+        .stat-box h3 {
+            margin: 0 0 8px;
+            font-size: 0.9rem;
+            color: var(--muted);
+        }
+
+        .stat-box p {
+            margin: 0;
+            font-size: 1.7rem;
+            font-weight: bold;
+            color: var(--accent-dark);
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-width: 560px;
+        }
+
+        input, textarea, select, button {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1px solid #d5c1a9;
+            font-size: 1rem;
+            font-family: inherit;
+        }
+
+        button {
+            background: var(--accent-dark);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        ul {
+            margin: 0;
+            padding-left: 18px;
+            line-height: 1.7;
+        }
+
+        .messages {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .messages li {
+            background: #fff5d6;
+            border: 1px solid #f2d687;
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-bottom: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            overflow: hidden;
+            font-size: 0.96rem;
+        }
+
+        th, td {
+            padding: 10px 8px;
+            border-bottom: 1px solid #eadcc8;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        @media (max-width: 640px) {
+            nav {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+
+            .nav-links {
+                justify-content: flex-start;
+            }
+
+            .container {
+                padding: 0 12px 28px;
+            }
+
+            .hero {
+                padding: 28px 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="brand">Kabarole Coffee Portal</div>
+        <div class="nav-links">
+            <a href="{% url 'home' %}">Home</a>
+            <a href="{% url 'about' %}">About</a>
+            <a href="{% url 'product_list' %}">Products</a>
+            <a href="{% url 'announcement_list' %}">News</a>
+            <a href="{% url 'meeting_list' %}">Meetings</a>
+            {% if user.is_authenticated %}
+                <a href="{% url 'dashboard' %}">Dashboard</a>
+                <a href="{% url 'logout' %}">Logout</a>
+            {% else %}
+                <a href="{% url 'login' %}">Login</a>
+                <a href="{% url 'register' %}">Register</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <div class="container">
+        {% if messages %}
+            <ul class="messages">
+                {% for message in messages %}
+                    <li>{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </div>
+</body>
+</html>

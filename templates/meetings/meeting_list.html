@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+
+{% block title %}Meetings | Kabarole Coffee Portal{% endblock %}
+
+{% block content %}
+<style>
+    .meeting-intro {
+        padding: 24px;
+        border-radius: 16px;
+        background: linear-gradient(120deg, #253d31, #496548);
+        color: #fff;
+    }
+
+    .meeting-intro p {
+        max-width: 760px;
+        color: #edf0e8;
+        line-height: 1.65;
+    }
+
+    .meeting-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+        gap: 16px;
+    }
+
+    .meeting-card {
+        padding: 20px;
+        border: 1px solid #e8dfd2;
+        border-radius: 14px;
+        background: #fff;
+    }
+
+    .meeting-card h2 {
+        margin: 8px 0;
+        font-size: 1.2rem;
+    }
+
+    .meeting-kind {
+        display: inline-block;
+        padding: 5px 9px;
+        border-radius: 999px;
+        background: #edf2e8;
+        color: #354a3a;
+        font-size: .78rem;
+        font-weight: 700;
+    }
+
+    .meeting-agenda {
+        color: var(--muted);
+        line-height: 1.6;
+        white-space: pre-line;
+    }
+</style>
+
+<section class="meeting-intro">
+    <p class="eyebrow">Learn and connect</p>
+    <h1>Association meetings</h1>
+    <p>Find upcoming farmer trainings, association meetings, and coffee-market briefings. Each meeting shows its time, agenda, and either a venue or an organizer-provided Google Meet link.</p>
+</section>
+
+<section class="card">
+    {% if meetings %}
+        <div class="meeting-grid">
+            {% for meeting in meetings %}
+                <article class="meeting-card">
+                    <span class="meeting-kind">{{ meeting.get_meeting_type_display }}</span>
+                    <h2>{{ meeting.title }}</h2>
+                    <p><strong>Date and time:</strong> {{ meeting.scheduled_at|date:'l, M d, Y' }} - {{ meeting.scheduled_at|date:'H:i' }}</p>
+                    {% if meeting.meeting_type == 'GOOGLE_MEET' %}
+                        <p><strong>Venue:</strong> Online{% if meeting.location %} - {{ meeting.location }}{% endif %}</p>
+                        {% if meeting.meeting_url %}
+                            <a class="btn" href="{{ meeting.meeting_url }}" target="_blank" rel="noopener noreferrer">Join Google Meet</a>
+                        {% else %}
+                            <p>The organizer will share the Google Meet link before the meeting.</p>
+                        {% endif %}
+                    {% else %}
+                        <p><strong>Location:</strong> {{ meeting.location|default:'To be announced' }}</p>
+                    {% endif %}
+                    {% if meeting.agenda %}
+                        <h3>Agenda &amp; information</h3>
+                        <p class="meeting-agenda">{{ meeting.agenda }}</p>
+                    {% endif %}
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <h2>No upcoming meetings</h2>
+        <p>There are no upcoming meetings scheduled at the moment. Please check the association updates for announcements.</p>
+    {% endif %}
+</section>
+
+<section class="card">
+    <h2>Joining an online meeting</h2>
+    <ol>
+        <li>Open the Google Meet link shown on the meeting card at the scheduled time.</li>
+        <li>Use a device with a working internet connection, microphone, and (if available) camera.</li>
+        <li>Enter your name and request to join if Google Meet asks you to wait for the organizer.</li>
+        <li>If no link appears, contact the association organizer; links are added when the event is confirmed.</li>
+    </ol>
+</section>
+{% endblock %}

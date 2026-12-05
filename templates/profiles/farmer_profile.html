@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}Farmer Profile{% endblock %}
+
+{% block content %}
+<style>
+    .profile-photo-preview {
+        display: block;
+        width: 128px;
+        height: 128px;
+        margin: 12px 0 18px;
+        border: 3px solid #e8dfd2;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    .profile-form {
+        max-width: 700px;
+    }
+</style>
+
+<div class="card">
+    <h1>Farmer Profile</h1>
+    <p>Keep your farm information up to date and add a photo so association staff can recognise your profile.</p>
+    {% if profile.profile_photo %}
+        <img class="profile-photo-preview" src="{{ profile.profile_photo.url }}" alt="Profile photo for {{ user.get_full_name|default:user.username }}">
+    {% endif %}
+    <form class="profile-form" method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <p><small>Use a JPG, PNG, or WebP image smaller than 5 MB.</small></p>
+        <button type="submit">Save Profile</button>
+    </form>
+</div>
+{% endblock %}
